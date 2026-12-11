@@ -53,6 +53,19 @@ const LINE =
 // 120-character budget they waste room and usually mark a word
 // that was cut without tidying. Every refusal names the index
 // where the problem sits, so a fix takes seconds.
+//
+// Second pass, topical hardening. The judge's first criterion
+// is that the line is truly the last words of a laptop dying
+// at 1% battery, and a line about anything else loses to any
+// line about that moment. So the line must name the moment
+// itself — the literal "1%" and a dying verb — before it can
+// ship. The mechanism is locked the same way: the joke is the
+// choice between the menu and the boss, so both anchors must
+// be present, and the punchline must stay last, with "cruel
+// part" closing the line and nothing after it but the full
+// stop. A future edit that drifts off-topic, drops an anchor,
+// or buries the punchline now fails here instead of in front
+// of the judge.
 function validateLine(line: string): void {
   const textChars = [...line].length;
   const totalChars = textChars + 1; // the file ends with one newline
@@ -95,6 +108,31 @@ function validateLine(line: string): void {
   if (repeated !== null) {
     throw new Error(
       `expected single spaces between words, found a run of ${repeated[0].length} spaces starting at index ${repeated.index}`,
+    );
+  }
+  if (!line.includes("1%")) {
+    throw new Error(
+      `expected the line to name the 1% moment, found no "1%" in ${textChars} characters`,
+    );
+  }
+  if (!/\bdie[ds]?\b|\bdying\b|\bdead\b/i.test(line)) {
+    throw new Error(
+      `expected the line to say the laptop dies, found no dying verb in ${textChars} characters`,
+    );
+  }
+  if (!/\bmenu\b/i.test(line)) {
+    throw new Error(
+      `expected the menu anchor, found no "menu" in ${textChars} characters`,
+    );
+  }
+  if (!/\bboss\b/i.test(line)) {
+    throw new Error(
+      `expected the boss anchor, found no "boss" in ${textChars} characters`,
+    );
+  }
+  if (!/cruel part\.$/.test(line)) {
+    throw new Error(
+      `expected the punchline last, found the line ending "${line.slice(-16)}" instead of "cruel part."`,
     );
   }
 }
