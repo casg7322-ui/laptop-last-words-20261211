@@ -52,6 +52,21 @@ const LINE =
 // 120-character budget they waste room and usually mark a word
 // that was cut without tidying. Every refusal names the index
 // where the problem sits, so a fix takes seconds.
+//
+// Second pass, topical hardening. The judge's first criterion
+// is that the line is truly the last words of a laptop dying
+// at 1% battery, and a line about anything else loses to any
+// line about that moment. So the line must name the moment
+// itself — the literal "1%" and a dying verb — before it can
+// ship. The mechanism is locked the same way: the joke needs
+// the sneeze that sets the frozen frame, the face that stays
+// on screen, and the chairing that turns a frozen photograph
+// into the meeting's presiding officer, so all three anchors
+// must be present, and the punchline must stay last, with
+// "chaired the whole meeting" closing the line and nothing
+// after it but the full stop. A future edit that drifts
+// off-topic, drops an anchor, or buries the punchline now
+// fails here instead of in front of the judge.
 function validateLine(line: string): void {
   const textChars = [...line].length;
   const totalChars = textChars + 1; // the file ends with one newline
@@ -104,6 +119,21 @@ function validateLine(line: string): void {
   if (!/\bdie[ds]?\b|\bdying\b|\bdead\b/i.test(line)) {
     throw new Error(
       `expected the line to say the laptop dies, found no dying verb in ${textChars} characters`,
+    );
+  }
+  if (!/\bsneezed\b/i.test(line)) {
+    throw new Error(
+      `expected the sneeze anchor, found no "sneezed" in ${textChars} characters`,
+    );
+  }
+  if (!/\bface\b/i.test(line)) {
+    throw new Error(
+      `expected the face anchor, found no "face" in ${textChars} characters`,
+    );
+  }
+  if (!/chaired the whole meeting\.$/.test(line)) {
+    throw new Error(
+      `expected the punchline last, found the line ending "${line.slice(-24)}" instead of "chaired the whole meeting."`,
     );
   }
 }
